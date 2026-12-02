@@ -1,3 +1,2 @@
-node_modules/
-src/days/*/input.txt
-dist/
+/target
+/inputs
