@@ -28,14 +28,11 @@ fn part_two(program: &str) {
     }
 
     let mut total_distance = 0;
-    for _ in 0..program.chars().count() {
-        let Some((waypoint, distance)) = find_furthest_available(total_distance, &commands_map)
-        else {
-            continue;
-        };
-        commands_map
-            .entry(waypoint)
-            .and_modify(|occurrences| *occurrences -= 1);
+    while let Some((waypoint, distance)) = find_furthest_available(total_distance, &commands_map) {
+        let occurrences = commands_map
+            .get_mut(&waypoint)
+            .expect("waypoint was just found in the map");
+        *occurrences -= 1;
         total_distance += distance;
     }
 
