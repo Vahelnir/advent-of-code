@@ -4,15 +4,16 @@ pub fn run(input: &str) {
     let lines = input.lines().filter(|line| !line.trim().is_empty());
     let product: usize = lines.map(find_pattern).sum();
     println!("part one: {product}");
+
+    let product_part_two: String = input.lines().collect();
+    let product_part_two: usize = find_pattern(&product_part_two);
+    println!("part two: {product_part_two}");
 }
 
 fn find_pattern(line: &str) -> usize {
     let line_size = line.len();
     let characters: Vec<char> = line.chars().collect();
     for slice_size in 1..line_size {
-        // println!("trying slice size: {slice_size}");
-        // let chunk_count = line_size.div_ceil(slice_size);
-
         let mut possible_values_per_index = vec![HashSet::<char>::new(); slice_size];
         for i in 0..line_size {
             let character = characters[i];
@@ -51,26 +52,4 @@ fn compute_pattern(possible_values_per_index: Vec<HashSet<char>>) -> String {
             set.iter().next().expect("to have a value")
         })
         .collect()
-}
-
-fn test_pattern(pattern: &str, line: &str) -> bool {
-    let pattern_size = pattern.len();
-    let mut pattern_chars = pattern.chars();
-
-    let mut characters = line.chars();
-    for index in 0..line.len() {
-        let character = characters.nth(index).expect("should find the character");
-        if character == '?' {
-            continue;
-        }
-
-        let pattern_character = pattern_chars
-            .nth(index % pattern_size)
-            .expect("pattern char to be found");
-        if character != pattern_character {
-            return false;
-        }
-    }
-
-    true
 }
