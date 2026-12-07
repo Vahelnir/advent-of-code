@@ -1,5 +1,3 @@
-use std::collections::HashSet;
-
 pub fn run(input: &str) {
     part_one(input);
     part_two(input);
@@ -18,31 +16,36 @@ fn part_two(input: &str) {
 }
 
 fn find_pattern(line: &str) -> String {
-    let line_size = line.len();
-    for slice_size in 1..line_size {
-        let mut possible_values_per_index = vec![HashSet::<char>::new(); slice_size];
-        for (index, character) in line.chars().enumerate() {
-            if character == '?' {
-                continue;
-            }
-
-            possible_values_per_index[index % slice_size].insert(character);
-        }
-
-        let has_no_overlap = possible_values_per_index.iter().all(|set| set.len() <= 1);
-        if has_no_overlap {
-            let possible_pattern = compute_pattern(&possible_values_per_index);
-            // println!("{line} -> {possible_pattern}");
-            return possible_pattern;
+    for slice_size in 1..line.len() {
+        if let Some(pattern) = pattern_of_size(line, slice_size) {
+            return pattern;
         }
     }
 
     line.to_string()
 }
 
-fn compute_pattern(possible_values_per_index: &[HashSet<char>]) -> String {
-    possible_values_per_index
+fn pattern_of_size(line: &str, slice_size: usize) -> Option<String> {
+    let mut value_per_index: Vec<Option<char>> = vec![None; slice_size];
+    for (index, character) in line.chars().enumerate() {
+        if character == '?' {
+            continue;
+        }
+
+        let value = value_per_index[index % slice_size].get_or_insert(character);
+        if *value != character {
+            return None;
+        }
+    }
+
+    let possible_pattern = compute_pattern(&value_per_index);
+    // println!("{line} -> {possible_pattern}");
+    Some(possible_pattern)
+}
+
+fn compute_pattern(value_per_index: &[Option<char>]) -> String {
+    value_per_index
         .iter()
-        .map(|set| set.iter().next().copied().unwrap_or('?'))
+        .map(|value| value.unwrap_or('?'))
         .collect()
 }
